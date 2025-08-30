@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8"/>
+		<title>Embedded Framework Testing</title>
+	</head>
+
+
+<body>
+  <h2>Genesys Cloud EF Test Page</h2>
+  <div id="ef-container"></div>
+
+<iframe id="softphone" style="width: 400px;height: 500px;border: none;" allow="camera *; microphone *; autoplay *" src="https://apps.mypurecloud.ie/crm/embeddableFramework.html"></iframe>
+
+  <script>
+    // ------------------------------------------------
+    // 1. Configure EF
+    // ------------------------------------------------
+    window._genesys = {
+      widgets: {
+        main: {
+          theme: "light",
+          lang: "en"
+        }
+      }
+    };
+
+    // ------------------------------------------------
+    // 2. Subscribe AFTER EF loads
+    // ------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      if (typeof window.Genesys === "function") {
+        window.Genesys("subscribe", "App.ready", () => {
+          console.log("✅ EF Ready");
+
+          // Listen for conversations
+          window.Genesys("subscribe", "GenesysCloud.conversation", (conversation) => {
+            const direction = getTrueDirection(conversation);
+            console.log("📞 True call direction:", direction, conversation.conversationId);
+          });
+        });
+      } else {
+        console.error("❌ Genesys EF not loaded yet");
+      }
+    });
+
+    // ------------------------------------------------
+    // 3. Helper to get true call direction
+    // ------------------------------------------------
+    function getTrueDirection(conversation) {
+      if (!conversation || !conversation.participants) return "unknown";
+      const customer = conversation.participants.find(
+        (p) => p.purpose === "customer"
+      );
+      return customer && customer.direction ? customer.direction : "unknown";
+    }
+  </script>
+</body>
+</html>
+
